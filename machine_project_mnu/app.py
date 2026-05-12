@@ -4,7 +4,8 @@ import pandas as pd
 from flask import Flask, render_template, request, jsonify
 from flask_cors import CORS
 import joblib
-
+print("Working directory:", os.getcwd())
+print("Files here:", os.listdir("."))
 # ── Logging setup ──────────────────────────────────────────────────────────────
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -21,6 +22,9 @@ MODEL_PATHS = {
     "decision_tree": os.getenv("MODEL_TREE",       "decision_tree_model.pkl"),
     "random_forest": os.getenv("MODEL_RF",         "random_forest_model.pkl"),
     "svm":           os.getenv("MODEL_SVM",        "svm_model.pkl"),
+    "knn":           os.getenv("MODEL_KNN",        "knn_model.pkl"),
+    "naive_bayes":   os.getenv("MODEL_NB",         "naive_bayes_model.pkl"),
+    "xgboost":       os.getenv("MODEL_XGB",        "XGBoost.pkl"),  # ✅ ضيفي دي
 }
 
 # ── Raw fields from the form (13 fields — same as heart.csv) ──────────────────

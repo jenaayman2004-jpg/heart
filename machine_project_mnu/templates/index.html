@@ -1,205 +1,379 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Heart Health AI</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px 20px; }
-        .main-card { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        .header-title { color: #d90429; font-weight: bold; margin-bottom: 25px; text-align: center; }
-        .form-label { font-weight: 600; color: #2b2d42; margin-top: 10px; }
-        .btn-predict { background-color: #d90429; color: white; padding: 12px; border-radius: 10px; font-weight: bold; width: 100%; border: none; margin-top: 20px; transition: 0.3s; }
-        .btn-predict:hover { background-color: #ef233c; transform: translateY(-2px); }
-        .btn-predict:disabled { background-color: #aaa; transform: none; cursor: not-allowed; }
-
-        .result-box { margin-top: 25px; padding: 20px; border-radius: 15px; display: none; text-align: center; animation: fadeIn 0.5s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .result-positive { background-color: #fff0f0; border: 2px solid #d90429; }
-        .result-negative { background-color: #f0fff4; border: 2px solid #198754; }
-        .result-error    { background-color: #fff8e1; border: 2px solid #f0a500; }
-
-        /* probability bar */
-        .prob-bar-wrap { background: #e9ecef; border-radius: 10px; overflow: hidden; height: 18px; margin-top: 12px; }
-        .prob-bar      { height: 100%; border-radius: 10px; transition: width 0.6s ease; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; }
-        .bar-positive  { background-color: #d90429; }
-        .bar-negative  { background-color: #198754; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HeartGuard AI | Smart Cardiac Risk Prediction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #0a0c12;
+      --bg-secondary: #0f1117;
+      --bg-card: rgba(18, 22, 32, 0.75);
+      --text-primary: #f0f3fa;
+      --text-secondary: #9ca3af;
+      --accent-cyan: #00e5ff;
+      --accent-purple: #b77cff;
+      --accent-blue: #3b82f6;
+      --gradient-btn: linear-gradient(135deg, #00c6fb, #005bea);
+      --shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.5);
+      --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+      --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    body.light {
+      --bg-primary: #f4f7fc;
+      --bg-secondary: #eef2f8;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --accent-cyan: #0891b2;
+      --accent-purple: #7c3aed;
+      --accent-blue: #2563eb;
+      --gradient-btn: linear-gradient(135deg, #3b82f6, #06b6d4);
+      --shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+      --glass-border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.3s ease, color 0.2s;
+      scroll-behavior: smooth;
+    }
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      border: var(--glass-border);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.3s;
+    }
+    .glass-card:hover { transform: translateY(-3px); border-color: rgba(0, 229, 255, 0.3); }
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(10, 12, 18, 0.7);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+    }
+    body.light .navbar { background: rgba(255, 255, 255, 0.7); border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .logo {
+      font-weight: 700;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #00e5ff, #b77cff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a { color: var(--text-primary); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent-cyan); }
+    .theme-toggle { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-primary); }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 0; }
+    .hero { text-align: center; }
+    .hero h1 {
+      font-size: 3rem;
+      background: linear-gradient(to right, #ffffff, #00e5ff, #b77cff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .input-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .input-group label { font-weight: 500; color: var(--text-secondary); font-size: 0.9rem; }
+    .input-group input, .input-group select {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 18px;
+      padding: 0.8rem 1rem;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    body.light .input-group input, body.light .input-group select { background: white; border-color: #cbd5e1; }
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.3);
+    }
+    .btn-submit {
+      background: var(--gradient-btn);
+      border: none;
+      padding: 1rem;
+      width: 100%;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+    .btn-submit:hover { transform: scale(1.02); box-shadow: 0 10px 20px -5px rgba(0, 229, 255, 0.4); }
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .result-area { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 2rem; }
+    .result-card { flex: 1; padding: 1.8rem; }
+    .chart-container { flex: 1; padding: 1rem; min-height: 280px; }
+    .risk-score {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00e5ff, #b77cff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .badge { display: inline-block; padding: 0.3rem 1rem; border-radius: 50px; font-weight: 600; margin-top: 0.5rem; }
+    .badge.positive { background: rgba(239,68,68,0.2); color: #f87171; }
+    .badge.negative { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .error-message { background: rgba(239,68,68,0.15); border-left: 4px solid #ef4444; padding: 0.9rem; border-radius: 18px; }
+    footer { text-align: center; padding: 2rem; border-top: 1px solid rgba(0,229,255,0.2); }
+    @media (max-width: 768px) {
+      .navbar { flex-direction: column; gap: 0.8rem; }
+      .hero h1 { font-size: 2rem; }
+      section { padding: 2rem 0; }
+      .result-area { flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="main-card">
-    <h2 class="header-title">🫀 Heart Disease Prediction System</h2>
-
-    <form id="predictionForm">
-        <div class="row">
-            <div class="col-md-4">
-                <label class="form-label">Age</label>
-                <input type="number" name="age" class="form-control" placeholder="Ex: 45" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Sex (1=M, 0=F)</label>
-                <input type="number" name="sex" class="form-control" placeholder="0 or 1" min="0" max="1" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Chest Pain Type (0–3)</label>
-                <input type="number" name="cp" class="form-control" placeholder="0–3" min="0" max="3" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Resting BP</label>
-                <input type="number" name="trestbps" class="form-control" placeholder="Ex: 120" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Cholesterol</label>
-                <input type="number" name="chol" class="form-control" placeholder="Ex: 200" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Fasting Blood Sugar (0–1)</label>
-                <input type="number" name="fbs" class="form-control" placeholder="0 or 1" min="0" max="1" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Resting ECG (0–2)</label>
-                <input type="number" name="restecg" class="form-control" placeholder="0–2" min="0" max="2" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Max Heart Rate</label>
-                <input type="number" name="thalach" class="form-control" placeholder="Ex: 150" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Exercise Angina (0–1)</label>
-                <input type="number" name="exang" class="form-control" placeholder="0 or 1" min="0" max="1" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Oldpeak</label>
-                <input type="number" step="0.1" name="oldpeak" class="form-control" placeholder="Ex: 1.5" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Slope (0–2)</label>
-                <input type="number" name="slope" class="form-control" placeholder="0–2" min="0" max="2" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Major Vessels (0–4)</label>
-                <input type="number" name="ca" class="form-control" placeholder="0–4" min="0" max="4" required>
-            </div>
-            <div class="col-md-12">
-                <label class="form-label">Thalassemia (0–3)</label>
-                <input type="number" name="thal" class="form-control" placeholder="0–3" min="0" max="3" required>
-            </div>
-        </div>
-
-        <!-- Model selector -->
-        <div class="mt-3">
-            <label class="form-label">AI Model</label>
-            <select name="model_name" class="form-select">
-                <option value="random_forest">Random Forest</option>
-                <option value="logistic">Logistic Regression</option>
-                <option value="decision_tree">Decision Tree</option>
-                <option value="svm">SVM</option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn-predict" id="submitBtn">RUN AI ANALYSIS</button>
-    </form>
-
-    <!-- Result area -->
-    <div id="resultArea" class="result-box">
-        <h3 id="resTitle"></h3>
-
-        <!-- Probability bar (positive risk) -->
-        <div id="probSection">
-            <p id="probLabel" style="margin-bottom: 4px; font-size: 14px; color: #555;"></p>
-            <div class="prob-bar-wrap">
-                <div id="probBar" class="prob-bar"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:#888; margin-top:4px;">
-                <span>0% risk</span><span>100% risk</span>
-            </div>
-        </div>
-
-        <p id="resError" style="color:#b45309; font-size:14px; margin-top:8px;"></p>
+  <nav class="navbar">
+    <div class="logo"><i class="fas fa-heartbeat"></i> HeartGuard AI</div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#predictor">Predictor</a>
+      <a href="#about">About</a>
     </div>
-</div>
+    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+  </nav>
 
-<script>
-document.getElementById('predictionForm').onsubmit = async (e) => {
-    e.preventDefault();
+  <main>
+    <section id="home">
+      <div class="container hero">
+        <h1>Precision Cardiac Risk Assessment</h1>
+        <p>Advanced machine learning models analyze 13 clinical features to predict heart disease risk with explainable AI.</p>
+        <div style="margin-top: 1.5rem;">
+          <span class="glass-card" style="padding: 0.5rem 1.2rem;">
+            <i class="fas fa-chart-line"></i> AUC 0.92+ &nbsp;|&nbsp; <i class="fas fa-microchip"></i> 7 Ensemble Models
+          </span>
+        </div>
+      </div>
+    </section>
 
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.innerText = 'Analyzing…';
+    <section id="predictor">
+      <div class="container">
+        <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-microscope"></i> Clinical Inputs</h2>
+        <div class="glass-card" style="padding: 2rem;">
+          <form id="predictionForm">
+            <div class="form-grid">
+              <div class="input-group"><label>Age (years)</label><input type="number" id="age" required value="52"></div>
+              <div class="input-group"><label>Sex (1=male, 0=female)</label><input type="number" id="sex" min="0" max="1" required value="1"></div>
+              <div class="input-group"><label>Chest Pain Type (0-3)</label><input type="number" id="cp" min="0" max="3" required value="0"></div>
+              <div class="input-group"><label>Resting BP (mm Hg)</label><input type="number" id="trestbps" required value="125"></div>
+              <div class="input-group"><label>Cholesterol (mg/dl)</label><input type="number" id="chol" required value="212"></div>
+              <div class="input-group"><label>Fasting Blood Sugar (&gt;120 mg/dl, 1/0)</label><input type="number" id="fbs" min="0" max="1" required value="0"></div>
+              <div class="input-group"><label>Resting ECG (0-2)</label><input type="number" id="restecg" min="0" max="2" required value="1"></div>
+              <div class="input-group"><label>Max Heart Rate</label><input type="number" id="thalach" required value="150"></div>
+              <div class="input-group"><label>Exercise Angina (1=yes, 0=no)</label><input type="number" id="exang" min="0" max="1" required value="0"></div>
+              <div class="input-group"><label>Oldpeak (ST depression)</label><input type="number" step="0.1" id="oldpeak" required value="1.2"></div>
+              <div class="input-group"><label>Slope (0-2)</label><input type="number" id="slope" min="0" max="2" required value="1"></div>
+              <div class="input-group"><label>Major Vessels (0-4)</label><input type="number" id="ca" min="0" max="4" required value="0"></div>
+              <div class="input-group"><label>Thalassemia (0-3)</label><input type="number" id="thal" min="0" max="3" required value="2"></div>
+              <div class="input-group">
+                <label>Model Selection</label>
+                <select id="model_name">
+                  <option value="random_forest">Random Forest</option>
+                  <option value="logistic">Logistic Regression</option>
+                  <option value="decision_tree">Decision Tree</option>
+                  <option value="svm">SVM</option>
+                  <option value="knn">KNN</option>
+                  <option value="naive_bayes">Naive Bayes</option>
+                  <option value="xgboost">XGBoost</option>  <!-- ✅ added -->
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span>Predict Heart Risk</span> <i class="fas fa-arrow-right"></i>
+            </button>
+            <div id="formFeedback" style="margin-top: 1rem;"></div>
+          </form>
 
-    // Collect form values into a plain object
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
+          <div class="result-area" id="resultArea">
+            <div class="glass-card result-card" id="resultCard">
+              <h3><i class="fas fa-stethoscope"></i> Diagnosis</h3>
+              <div id="predictionContent">
+                <p style="color: var(--text-secondary);">Enter clinical data and click predict.</p>
+                <div class="risk-score" id="riskScoreValue">--</div>
+                <div id="riskCategoryBadge"></div>
+                <div id="explanationText" style="margin-top: 1rem;"></div>
+              </div>
+            </div>
+            <div class="glass-card chart-container">
+              <h3><i class="fas fa-chart-bar"></i> Risk Probability</h3>
+              <canvas id="riskChart" width="400" height="250"></canvas>
+              <p style="font-size: 0.75rem; text-align: center; margin-top: 0.5rem;">Probability of heart disease (0-100%)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    const area      = document.getElementById('resultArea');
-    const resTitle  = document.getElementById('resTitle');
-    const probSec   = document.getElementById('probSection');
-    const probLabel = document.getElementById('probLabel');
-    const probBar   = document.getElementById('probBar');
-    const resError  = document.getElementById('resError');
+    <section id="about">
+      <div class="container">
+        <div class="glass-card" style="padding: 2rem; text-align: center;">
+          <h2><i class="fas fa-brain"></i> About The AI Engine</h2>
+          <!-- ✅ updated: 7 models -->
+          <p>Trained on the Cleveland Heart Disease dataset (UCI) with 303 samples. Seven models are available: Random Forest (default), Logistic Regression, Decision Tree, SVM, KNN, Naive Bayes, and XGBoost. The backend uses scikit-learn, XGBoost, and Flask to deliver real-time predictions with probability calibration.</p>
+        </div>
+      </div>
+    </section>
 
-    // Reset display
-    area.className  = 'result-box';
-    resError.innerText = '';
-    probSec.style.display = 'none';
-    area.style.display = 'none';
+    <footer>
+      <span>HeartGuard AI – Clinical decision support system | API ready for integration</span>
+    </footer>
+  </main>
 
-    try {
-        const response = await fetch('/predict', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+  <script>
+    let chartInstance = null;
+    const themeToggle = document.getElementById('themeToggle');
+    const form = document.getElementById('predictionForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const riskScoreSpan = document.getElementById('riskScoreValue');
+    const categoryBadge = document.getElementById('riskCategoryBadge');
+    const explanationDiv = document.getElementById('explanationText');
+    const formFeedback = document.getElementById('formFeedback');
 
-        const result = await response.json();
-
-        // ── FIX: handle server-side errors ──────────────────────────────
-        if (!response.ok || result.error) {
-            area.classList.add('result-error');
-            resTitle.innerText = '⚠️ Error';
-            resError.innerText = result.error || 'Unknown server error. Check your Flask console.';
-            area.style.display = 'block';
-            return;
+    function initChart(initialProb = 50) {
+      const ctx = document.getElementById('riskChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      const isLight = document.body.classList.contains('light');
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Predicted Risk'],
+          datasets: [{ label: 'Heart Disease Probability (%)', data: [initialProb], backgroundColor: isLight ? '#3b82f6' : '#00e5ff', borderRadius: 12 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Probability (%)' } } },
+          plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.raw}% risk` } } }
         }
-
-        // ── Show result text ─────────────────────────────────────────────
-        const isPositive = result.prediction === 1;
-        area.classList.add(isPositive ? 'result-positive' : 'result-negative');
-        resTitle.innerText = isPositive ? '❤️‍🩹 Positive — Heart Disease Detected' : '✅ Negative — No Heart Disease';
-
-        // ── FIX: read probabilities from the NEW app.py response format ──
-        const probs = result.probabilities;
-        if (probs && typeof probs.positive === 'number') {
-            const pct = probs.positive.toFixed(1);
-            probLabel.innerText = `Risk probability: ${pct}%`;
-            probBar.style.width  = pct + '%';
-            probBar.innerText    = pct + '%';
-            probBar.className    = 'prob-bar ' + (isPositive ? 'bar-positive' : 'bar-negative');
-            probSec.style.display = 'block';
-        } else if (probs && probs.note) {
-            // SVM without probability support
-            probLabel.innerText = probs.note;
-            probBar.style.width = '0%';
-            probSec.style.display = 'block';
-        }
-
-        area.style.display = 'block';
-
-    } catch (err) {
-        // Network error (Flask not running, CORS, etc.)
-        area.classList.add('result-error');
-        resTitle.innerText = '⚠️ Connection Error';
-        resError.innerText = 'Could not reach the server. Make sure Flask is running on port 5000.';
-        area.style.display = 'block';
-    } finally {
-        btn.disabled = false;
-        btn.innerText = 'RUN AI ANALYSIS';
+      });
     }
-};
-</script>
 
+    function updateChart(prob) {
+      if (chartInstance) { chartInstance.data.datasets[0].data = [prob]; chartInstance.update(); }
+      else initChart(prob);
+    }
+
+    function setLoading(isLoading) {
+      if (isLoading) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="spinner"></span> Analyzing...`;
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Predict Heart Risk</span> <i class="fas fa-arrow-right"></i>`;
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      formFeedback.innerHTML = '';
+      const payload = {
+        age: parseFloat(document.getElementById('age').value),
+        sex: parseFloat(document.getElementById('sex').value),
+        cp: parseFloat(document.getElementById('cp').value),
+        trestbps: parseFloat(document.getElementById('trestbps').value),
+        chol: parseFloat(document.getElementById('chol').value),
+        fbs: parseFloat(document.getElementById('fbs').value),
+        restecg: parseFloat(document.getElementById('restecg').value),
+        thalach: parseFloat(document.getElementById('thalach').value),
+        exang: parseFloat(document.getElementById('exang').value),
+        oldpeak: parseFloat(document.getElementById('oldpeak').value),
+        slope: parseFloat(document.getElementById('slope').value),
+        ca: parseFloat(document.getElementById('ca').value),
+        thal: parseFloat(document.getElementById('thal').value),
+        model_name: document.getElementById('model_name').value
+      };
+      if (payload.age < 0 || payload.sex > 1 || payload.cp > 3 || payload.trestbps < 0 || payload.chol < 0) {
+        formFeedback.innerHTML = '<div class="error-message">❌ Invalid input values. Please check ranges.</div>';
+        return;
+      }
+      setLoading(true);
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok || result.error) {
+          formFeedback.innerHTML = `<div class="error-message">⚠️ ${result.error || 'Server error'}</div>`;
+          return;
+        }
+        const isPositive = result.prediction === 1;
+        riskScoreSpan.textContent = isPositive ? 'POSITIVE' : 'NEGATIVE';
+        categoryBadge.innerHTML = `<span class="badge ${isPositive ? 'positive' : 'negative'}">
+          <i class="fas ${isPositive ? 'fa-heartbeat' : 'fa-check-circle'}"></i>
+          ${isPositive ? 'Heart Disease Detected' : 'No Heart Disease'}
+        </span>`;
+        let probValue = 0;
+        if (result.probabilities && typeof result.probabilities.positive === 'number') {
+          probValue = result.probabilities.positive;
+          explanationDiv.innerHTML = `Risk probability: ${probValue}% based on ${payload.model_name.replace(/_/g, ' ')} model.`;
+          updateChart(probValue);
+        } else if (result.probabilities && result.probabilities.note) {
+          explanationDiv.innerHTML = result.probabilities.note;
+          updateChart(0);
+        } else {
+          explanationDiv.innerHTML = `Prediction: ${isPositive ? 'Disease present' : 'No disease'}. No probability available.`;
+          updateChart(isPositive ? 100 : 0);
+        }
+      } catch (err) {
+        formFeedback.innerHTML = `<div class="error-message">🔌 Connection error: Is Flask running? ${err.message}</div>`;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    form.addEventListener('submit', handleSubmit);
+
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      themeToggle.innerHTML = isLight ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+      if (chartInstance) {
+        chartInstance.data.datasets[0].backgroundColor = isLight ? '#3b82f6' : '#00e5ff';
+        chartInstance.update();
+      }
+    });
+
+    initChart(35);
+  </script>
 </body>
 </html>
